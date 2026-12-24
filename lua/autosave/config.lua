@@ -15,6 +15,7 @@ local defaults = {
     filename_is_not = {},
     filetype_is_not = {},
   },
+  conflict_detection = true,
   write_all_buffers = false,
   debounce_delay = 135,
 }

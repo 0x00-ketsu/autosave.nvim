@@ -137,3 +137,7 @@ dofile('tests/interaction.lua')
 dofile('tests/metadata.lua')
 
 dofile('tests/events.lua')
+
+dofile('tests/ctime.lua')
+
+dofile('tests/conflict_config.lua')

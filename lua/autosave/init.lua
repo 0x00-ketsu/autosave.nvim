@@ -11,6 +11,7 @@ end
 ---@param opts ASConfig?
 M.setup = function(opts)
   config.setup(opts)
+  require('autosave.cmd').configure()
   if config.opts.enable == true then
     vim.g.autosave_state = true
     require('autosave.action').enable()

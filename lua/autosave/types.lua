@@ -3,6 +3,7 @@
 ---@field prompt? Config.prompt
 ---@field events? string[]
 ---@field conditions? Config.conditions
+---@field conflict_detection? boolean
 ---@field write_all_buffers? boolean
 ---@field debounce_delay? number
 
@@ -11,6 +12,7 @@
 ---@field prompt Config.prompt
 ---@field events string[]
 ---@field conditions Config.conditions
+---@field conflict_detection boolean
 ---@field write_all_buffers boolean
 ---@field debounce_delay number
 

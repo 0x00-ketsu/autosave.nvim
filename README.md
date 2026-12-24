@@ -84,6 +84,7 @@ require('autosave').setup(
             filename_is_not = {},
             filetype_is_not = {}
         },
+        conflict_detection = true,
         write_all_buffers = false,
         debounce_delay = 135
     }
@@ -110,6 +111,8 @@ Although settings already have self-explanatory names, here is where you can fin
 - **enable**: (`boolean`) if `true`, enables **autosave.nvim** at startup, same as `:ASEnable`.
 - **prompt**: (`table`) prompt settings.
 - **events**: (`table`): events that will trigger the plugin.
+- **conflict_detection**: (`boolean`) enable plugin conflict detection (default `true`). Disabling it
+  clears plugin conflict states; Neovim still applies its own write protection.
 - **write_all_buffers**: (`boolean`) if `true`, writes to all modifiable buffers that meet the `conditions`.
 - **debounce_delay**: (number) if greater than `0`, saves the file at most every `debounce_delay` milliseconds, vastly improving editing performance.
 If `0` then saves are performed immediately after `events` occur. Disabling autosave cancels
@@ -127,7 +130,10 @@ These are the conditions that every file must meet so that it can be saved. If e
 
 Writes do not force overwrites. Each eligible buffer is checked independently before writing.
 The plugin respects the existing `autoread` setting and compares disk metadata as well as using
-`:checktime`. Metadata-only changes, such as timestamps, may also pause autosave as a conflict.
+`:checktime`. When only the file's ctime changes, it verifies the disk bytes against a digest from
+the last read or write. Matching contents do not cause a conflict; different or unverifiable
+contents do. To bound synchronous I/O, files larger than 4 MiB are not digested and remain subject
+to the conservative metadata check. Other metadata changes, such as mtime, may still cause a conflict.
 When an external change conflicts with unsaved edits, autosave pauses that buffer and reports the
 conflict; other eligible buffers can still be saved. Use `:ASConflict` to inspect and resolve it.
 The comparison uses a read-only disk snapshot; press `q` in that window to close it. Reloading
