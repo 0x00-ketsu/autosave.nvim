@@ -2,6 +2,12 @@ local config = require('autosave.config')
 
 local M = {}
 
+---@param buf? integer
+---@return AutosaveStatus
+function M.status(buf)
+  return require('autosave.state').status(buf)
+end
+
 ---@param opts ASConfig?
 M.setup = function(opts)
   config.setup(opts)
@@ -9,8 +15,12 @@ M.setup = function(opts)
     vim.g.autosave_state = true
     require('autosave.action').enable()
   else
+    if vim.g.autosave_state then
+      require('autosave.cmd').pause()
+    end
     require('autosave.cmd').unload_autocmds()
     vim.g.autosave_state = false
+    require('autosave.state').refresh_all()
   end
 end
 

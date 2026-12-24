@@ -97,6 +97,9 @@ For details, check out the [Configuration](#Configuration) section.
 - `:ASToggle`: Toggle the plugin's activation state.
 - `:ASEnable`: Activate this plugin.
 - `:ASDisable`: Deactivate this plugin.
+- `:ASStatus`: Show the current buffer and other buffers with save errors or conflicts.
+- `:ASFailures`: List unresolved save failures and open conflict handling.
+- `:ASConflict`: Select a conflict to compare, reload, or overwrite after confirmation.
 
 ## Configuration
 
@@ -122,9 +125,21 @@ These are the conditions that every file must meet so that it can be saved. If e
 - **filename_is_not**: (`table`, `string`) if there is one or more filenames (**should be array**) in the `table`, it enables this condition. Use this to exclude filenames that you don't want to automatically save.
 - **filetype_is_not**: (`table`, `string`) if there is one or more filetypes (**should be array**) in the `table`, it enables this condition. Use this to exclude filetypes that you don't want to automatically save.
 
-Writes use Neovim's normal conflict checks and do not force overwrites. Each eligible buffer is
-checked independently immediately before writing. Errors are reported once until the error changes
-or that buffer saves successfully. Unnamed, special, readonly, and unmodifiable buffers are skipped.
+Writes do not force overwrites. Each eligible buffer is checked independently before writing.
+The plugin respects the existing `autoread` setting and compares disk metadata as well as using
+`:checktime`. Metadata-only changes, such as timestamps, may also pause autosave as a conflict.
+When an external change conflicts with unsaved edits, autosave pauses that buffer and reports the
+conflict; other eligible buffers can still be saved. Use `:ASConflict` to inspect and resolve it.
+The comparison uses a read-only disk snapshot; press `q` in that window to close it. Reloading
+discards unsaved buffer changes, while overwriting replaces disk contents; both require confirmation.
+Disabling autosave preserves unresolved conflicts.
+There is still a race between checking for an external change and writing; this is not an atomic
+cross-process guarantee.
+
+A partially failed batch produces a summary of successful writes, conflicts and errors. Identical summaries
+are deduplicated until the affected buffers, reasons or counts change, or a batch succeeds. Use
+`:ASFailures` for the affected buffers and reasons. Unnamed, special, readonly and unmodifiable
+buffers are skipped.
 
 ### Hooks
 
@@ -165,6 +180,17 @@ end
 ```
 
 ## API
+
+- Query a buffer's status with `require('autosave').status(bufnr)`. Omit `bufnr` or pass `0` for
+  the current buffer. It returns a new table with `state`, `reason`, `last_result`, `bufnr`,
+  `path` and `enabled` fields; `reason` and `last_result` may be nil. Invalid buffers raise an error.
+  States, in precedence order, are `conflict`, `error`, `disabled`, `excluded`, `pending`,
+  `saved` and `idle`. `last_result` is `saved`, `conflict`, `error` or nil.
+- Listen for `User AutosaveStatusChanged` to refresh displays. Event `data` contains `bufnr`
+  and `status`, the status snapshot for that change.
+- Exclusion reasons are `unloaded`, `special_buffer`, `readonly`, `unmodifiable`, `unnamed`,
+  `file_missing`, `filename_excluded` and `filetype_excluded`. Save failures and conflicts use a
+  human-readable reason. Status queries do not trigger writes or hooks.
 
 - Check if the plugin is enabled
 

@@ -119,5 +119,21 @@ setup({ events = { 'BufLeave' } })
 local events = vim.api.nvim_get_autocmds({ group = 'AUTOSAVE', event = 'BufLeave' })
 assert(#events == 1 and events[1].event == 'BufLeave', 'custom events must replace defaults')
 action.disable()
+vim.api.nvim_buf_delete(a, { force = true })
+vim.api.nvim_buf_delete(b, { force = true })
 vim.fn.delete(dir, 'rf')
 print('autosave tests passed')
+
+dofile('tests/state.lua')
+
+dofile('tests/conflict.lua')
+
+dofile('tests/batch.lua')
+
+dofile('tests/review_regressions.lua')
+
+dofile('tests/interaction.lua')
+
+dofile('tests/metadata.lua')
+
+dofile('tests/events.lua')

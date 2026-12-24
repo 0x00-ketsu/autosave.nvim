@@ -22,6 +22,8 @@ M.enable = function()
 
   cmd.load_autocmds()
   vim.g.autosave_state = true
+  cmd.resume()
+  require('autosave.state').refresh_all()
 
   if autosave.hook_after_enable ~= nil then
     autosave.hook_after_enable()
@@ -35,8 +37,12 @@ M.disable = function()
     autosave.hook_before_disable()
   end
 
+  if vim.g.autosave_state then
+    cmd.pause()
+  end
   cmd.unload_autocmds()
   vim.g.autosave_state = false
+  require('autosave.state').refresh_all()
 
   if autosave.hook_after_disable ~= nil then
     autosave.hook_after_disable()

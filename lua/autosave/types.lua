@@ -24,3 +24,11 @@
 ---@field modifiable boolean
 ---@field filename_is_not string[]
 ---@field filetype_is_not string[]
+
+---@class AutosaveStatus
+---@field state 'disabled'|'pending'|'excluded'|'conflict'|'error'|'saved'|'idle'
+---@field reason? string
+---@field last_result? 'saved'|'conflict'|'error'
+---@field bufnr integer
+---@field path string
+---@field enabled boolean
