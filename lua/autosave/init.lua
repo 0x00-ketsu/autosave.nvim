@@ -9,6 +9,7 @@ M.setup = function(opts)
     vim.g.autosave_state = true
     require('autosave.action').enable()
   else
+    require('autosave.cmd').unload_autocmds()
     vim.g.autosave_state = false
   end
 end

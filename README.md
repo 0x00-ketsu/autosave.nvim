@@ -4,10 +4,7 @@ A NeoVim plugin written in Lua that aims to automatically saving file(s) when ch
 
 ## Requirements
 
-Neovim version >= `0.9.0` (or [nightly](https://github.com/neovim/neovim/releases/tag/nightly))
-
->
-> For Neovim `0.5.0` <= version < `0.9.0`, use tag `v1.0`.
+Neovim version >= `0.13.0`.
 
 ## Features
 
@@ -112,7 +109,8 @@ Although settings already have self-explanatory names, here is where you can fin
 - **events**: (`table`): events that will trigger the plugin.
 - **write_all_buffers**: (`boolean`) if `true`, writes to all modifiable buffers that meet the `conditions`.
 - **debounce_delay**: (number) if greater than `0`, saves the file at most every `debounce_delay` milliseconds, vastly improving editing performance.
-If `0` then saves are performed immediately after `events` occur.
+If `0` then saves are performed immediately after `events` occur. Disabling autosave cancels
+pending saves without discarding buffer changes.
 It's recommend to leave the default value (`135`), which is just long enough to reduce unnecessary saves, but short enough that you don't notice the delay.
 
 ### Conditions
@@ -124,6 +122,10 @@ These are the conditions that every file must meet so that it can be saved. If e
 - **filename_is_not**: (`table`, `string`) if there is one or more filenames (**should be array**) in the `table`, it enables this condition. Use this to exclude filenames that you don't want to automatically save.
 - **filetype_is_not**: (`table`, `string`) if there is one or more filetypes (**should be array**) in the `table`, it enables this condition. Use this to exclude filetypes that you don't want to automatically save.
 
+Writes use Neovim's normal conflict checks and do not force overwrites. Each eligible buffer is
+checked independently immediately before writing. Errors are reported once until the error changes
+or that buffer saves successfully. Unnamed, special, readonly, and unmodifiable buffers are skipped.
+
 ### Hooks
 
 | Function             | Description  |
@@ -134,6 +136,11 @@ These are the conditions that every file must meet so that it can be saved. If e
 | `hook_after_disable()`     | Executed after the plugin is disabled |
 | `hook_before_saving()` | Executed before saving the file(s) |
 | `hook_after_saving()`    | Executed after saving the file(s) |
+
+Saving hooks run once per actual batch, not when a save is queued. The before hook may set
+`vim.g.auto_save_abort` to cancel the batch. The after hook and success prompt run only when at
+least one buffer was saved and no writes failed. For a partially successful batch, failures are
+reported and no success prompt is shown.
 
 **e.g.**
 
@@ -186,6 +193,10 @@ end
   ```lua
   require('autosave.action').toggle()
   ```
+
+## Tests
+
+Run `nvim --headless -u NONE -l tests/autosave.lua` from the repository root.
 
 ## Thanks
 

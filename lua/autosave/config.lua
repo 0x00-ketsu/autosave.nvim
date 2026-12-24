@@ -29,6 +29,16 @@ M.opts = nil
 ---@param opts ASConfig?
 M.setup = function(opts)
   M.opts = vim.tbl_deep_extend('force', {}, defaults, opts or {})
+  if opts and opts.events ~= nil then
+    M.opts.events = vim.deepcopy(opts.events)
+  end
+  if opts and opts.conditions then
+    for _, key in ipairs({ 'filename_is_not', 'filetype_is_not' }) do
+      if opts.conditions[key] ~= nil then
+        M.opts.conditions[key] = vim.deepcopy(opts.conditions[key])
+      end
+    end
+  end
 end
 
 M.setup()
